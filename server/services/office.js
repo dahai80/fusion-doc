@@ -1,11 +1,14 @@
 // =============================================================================
-// Fusion-Doc — Office service layer (issue #82)
-// Backed by fusion-office office-api HTTP service (:11492). xlsx import uses
-// /v1/xlsx/parse (sheets -> HTML tables); docx template merge uses /v1/docx/fill.
+// Fusion-Doc — Office service layer (issue #82, #92)
+// Backed by fusion-office office-api HTTP service (:11492) — the single
+// office-format engine (RFC office#64 H2):
+//   xlsx import   /v1/xlsx/parse (sheets -> HTML tables)
+//   docx import   /v1/docx/parse (blocks -> HTML page, issue #92)
+//   docx export   /v1/docx/write (markdown -> .docx binary, issue #92)
+//   docx fill     /v1/docx/fill (template merge)
 // Paths with no upstream endpoint yet degrade visibly with an actionable
 // message instead of failing on a missing binary:
-//   docx import / all-format export / preview / create
-//   (pptx pending fusion-office#32; docx parse + write tracked upstream)
+//   xlsx/pptx export / preview / create (pptx pending fusion-office#32)
 // =============================================================================
 
 const path = require('path');
@@ -35,8 +38,9 @@ async function getOfficeStatus(config) {
         capabilities: {
             xlsx_import: health.available,
             docx_fill: health.available,
-            docx_import: false,
-            export: false,
+            docx_import: health.available,
+            docx_export: health.available,
+            export: false, // legacy aggregate flag: xlsx/pptx export still pending upstream
             preview: false,
             create: false,
             pptx: false,
@@ -75,7 +79,29 @@ function sheetToHtml(sheet) {
     }).join('\n');
 }
 
-// ── Import: xlsx -> HTML page; docx/pptx degrade visibly ───────────────────
+// ── docx blocks (office-api /v1/docx/parse) -> HTML ────────────────────────
+// headings/paragraphs/tables mirror the office-api block model (markdown.py).
+function docxToHtml(blocks) {
+    return (blocks || []).map((b) => {
+        if (b.kind === 'heading') {
+            const level = Math.min(Math.max(parseInt(b.level, 10) || 1, 1), 6);
+            return `<h${level}>${escapeHtml(b.text)}</h${level}>`;
+        }
+        if (b.kind === 'table') {
+            const rows = Array.isArray(b.rows) ? b.rows : [];
+            if (!rows.length) return '';
+            const [head, ...body] = rows;
+            const thead = `<thead><tr>${head.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>`;
+            const tbody = body.length
+                ? `<tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>`
+                : '';
+            return `<table>${thead}${tbody}</table>`;
+        }
+        return `<p>${escapeHtml(b.text)}</p>`;
+    }).join('\n');
+}
+
+// ── Import: xlsx/docx -> HTML page; pptx degrades visibly ──────────────────
 async function officeImport(app, opts) {
     const { file_path, dir_path, book_id, chapter_id, recursive } = opts;
     const config = app.config.fusionOfficeApi;
@@ -88,23 +114,41 @@ async function officeImport(app, opts) {
     if (!['.docx', '.xlsx', '.pptx'].includes(ext)) {
         throw new officeApi.OfficeApiError(`Unsupported format: ${ext}`, 400);
     }
-    if (ext !== '.xlsx') {
-        throw pendingError(`${ext.slice(1)} import`, ext === '.docx' ? 'docx parse' : 'pptx parse');
+    if (ext === '.pptx') {
+        throw pendingError('pptx import', 'pptx parse');
     }
 
     const content = fs.readFileSync(file_path);
-    const data = await officeApi.parseXlsx(content, path.basename(file_path), config);
-    const html = (data.sheets || []).map(sheetToHtml).join('\n');
+    if (ext === '.xlsx') {
+        const data = await officeApi.parseXlsx(content, path.basename(file_path), config);
+        const html = (data.sheets || []).map(sheetToHtml).join('\n');
+        const title = path.basename(file_path, ext);
+        const page = await createPageFromHTML(app, title, html, book_id, chapter_id);
+        console.log(`[Office] Imported: ${file_path} -> page ${page.id} (${(data.sheets || []).length} sheets)`);
+        return { success: true, page_id: page.id, title };
+    }
+    // issue #92: docx import via office-api /v1/docx/parse (blocks -> HTML page)
+    const data = await officeApi.parseDocx(content, path.basename(file_path), config);
+    const html = docxToHtml(data.blocks);
     const title = path.basename(file_path, ext);
     const page = await createPageFromHTML(app, title, html, book_id, chapter_id);
-    console.log(`[Office] Imported: ${file_path} -> page ${page.id} (${(data.sheets || []).length} sheets)`);
+    console.log(`[Office] Imported: ${file_path} -> page ${page.id} (${(data.blocks || []).length} blocks)`);
     return { success: true, page_id: page.id, title };
 }
 
-// ── Export: no upstream write endpoint — degrade visibly ───────────────────
+// ── Export: docx via office-api /v1/docx/write (issue #92); xlsx/pptx pending ─
 async function officeExport(app, opts) {
-    const { format } = opts;
-    throw pendingError(`${format || 'docx'} export`, 'document write (html->docx/xlsx)');
+    const { page, format } = opts;
+    if ((format || 'docx') !== 'docx') {
+        throw pendingError(`${format || 'docx'} export`, `${format || 'xlsx'} write (html->${format || 'xlsx'})`);
+    }
+    const config = app.config.fusionOfficeApi;
+    const markdown = page.markdown || page.content || '';
+    const result = await officeApi.writeDocx(markdown, config);
+    const out = path.join(UPLOAD_DIR, `export-${Date.now()}.docx`);
+    fs.writeFileSync(out, result.content);
+    console.log(`[Office] Exported page ${page.id} -> ${out} (${result.content.length} bytes)`);
+    return { success: true, file_path: out, sha256: result.sha256 };
 }
 
 // ── Docx template merge via /v1/docx/fill (replaces officecli merge) ───────
@@ -170,4 +214,4 @@ function findFiles(dir, pattern, recursive) {
     return results;
 }
 
-module.exports = { officeImport, officeExport, officeMerge, getOfficeStatus };
+module.exports = { officeImport, officeExport, officeMerge, getOfficeStatus, docxToHtml };

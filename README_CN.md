@@ -82,7 +82,7 @@ NODE_ENV=development FUSION_DOC_HOST=127.0.0.1 FUSION_DOC_LOCAL_AUTH=1 bash star
 | **Teedy** | 文档分类 + 元数据 | 标签 + `/api/metadata` | ✅ |
 | **Zettlr** | 双向链接 + 知识图谱 | `/api/pages/:id/links`, `/api/graph` | ✅ |
 | **MacDown** | macOS 原生体验优化 | 主题 + 暗黑模式 | ✅ |
-| **office-api (fusion-office)** | Office 格式引擎（xlsx 导入 + docx 模板填充） | `/api/office/import`, `/api/office/merge` | ✅ |
+| **office-api (fusion-office)** | Office 格式引擎（xlsx/docx 导入 + docx 导出 + docx 模板填充） | `/api/office/import`, `/api/office/export/:id`, `/api/office/merge` | ✅ |
 | **ai-client (fusion-office)** | AI 聊天传输层（浏览器 → fusion-gateway :11432）+ rollout-tap outcomes | `client/src/vendor/ai-client` | ✅ |
 | **Fusion-MLX** | 本地 Embedding | `/api/ai/embeddings` | ✅ |
 | **Fusion-MLX** | RAG（检索增强生成） | `/api/rag/index`, `/api/rag/query` | ✅ |
@@ -186,7 +186,7 @@ fusion-doc/
 | POST | `/api/ai/embeddings` | 向量嵌入 |
 | POST | `/api/rag/index` | RAG 文档索引 |
 | POST | `/api/rag/query` | RAG 问答 |
-| GET | `/api/export/:format/:id` | 文档导出（md/html/pdf；docx → 422 待 office-api 写入端点） |
+| GET | `/api/export/:format/:id` | 文档导出（md/html/pdf/docx；docx 走 office-api 写入端点） |
 | GET/POST/DELETE | `/api/favorites` | 收藏管理 |
 | GET/POST/DELETE | `/api/files` | 文件管理 |
 | GET/POST/DELETE | `/api/comments` | 评论 |

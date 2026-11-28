@@ -20,6 +20,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [Unreleased]
 
+## [1.0.24] — 2026-11-29
+
+### Changed — office-api v0.1.36 legs wired: docx import + docx export (issue #92, RFC office#64 H2); ai-client vendor refresh (issue #93)
+- docx import now delegates to office-api `POST /v1/docx/parse` (headings/paragraphs/tables blocks → escaped HTML page); the 422 "docx parse pending" fail-fast is deleted
+- docx export now delegates to office-api `POST /v1/docx/write` (markdown → .docx, SHA-256 integrity verified) on both routes: `/api/office/export/:id` and `/api/export/:format/docx`; the v1.0.23 422 capability error is replaced by the real engine
+- capability map updated (`docx_import`/`docx_export` live); OfficePanel hint banner now keys on `docx_export`; xlsx/pptx export, preview, create, pptx import still fail-fast pending upstream (pptx: fusion-office#32)
+- `officeApi.parseDocx()` / `officeApi.writeDocx()` integration clients added (same retry + status-carrying error contract as parseXlsx/fillDocx)
+- Vendored `@fusion-office/ai-client` refreshed to fusion-office `37a64b57` (adds execution-selection.js); registry swap blocked on npm publish (E404, filed fusion-office#75)
+- 7 new/updated delegation tests (99 total)
+
 ## [1.0.23] — 2026-11-28
 
 ### Changed — office consolidation P1: ai-client chat transport + office-api-only format engine (issue #90, RFC office#64 H3/H2)
