@@ -1,13 +1,15 @@
 // =============================================================================
-// Fusion-Doc — fusion-office office-api integration (issue #82)
+// Fusion-Doc — fusion-office office-api integration (issue #82, #92)
 // Replaces the nonexistent `officecli` binary. Mirrors the OfficeClient shape
 // proven in ai-envipermit (parse_xlsx / fill_docx) over HTTP :11492.
 // Endpoints currently exposed by fusion-office services/office-api:
 //   GET  /healthz          liveness (returns service version)
 //   POST /v1/xlsx/parse    multipart file -> { sheets: [...] }
 //   POST /v1/docx/fill     multipart file + values -> filled .docx binary
+//   POST /v1/docx/parse    multipart file -> { blocks: [...] } (issue #92)
+//   POST /v1/docx/write    form markdown -> .docx binary (issue #92)
 // Missing upstream (feature degrades visibly, see services/office.js):
-//   docx parse (import), html->docx write (export), xlsx write, pptx (fusion-office#32)
+//   xlsx write, pptx (fusion-office#32)
 // =============================================================================
 
 const httpFetch = globalThis.fetch;
@@ -135,4 +137,38 @@ async function fillDocx(content, filename, values, config) {
     return { content: out, sha256: actual, unfilled };
 }
 
-module.exports = { health, parseXlsx, fillDocx, OfficeApiError, DEFAULT_URL };
+// ── POST /v1/docx/parse -> { blocks: [{ kind: heading|para|table, ... }] } ─
+async function parseDocx(content, filename, config) {
+    const { body, contentType } = buildMultipart({}, 'file', filename, content);
+    const resp = await request('docx/parse', '/v1/docx/parse', {
+        method: 'POST',
+        headers: { 'Content-Type': contentType },
+        body,
+    }, config);
+    const data = await resp.json();
+    if (!Array.isArray(data.blocks)) {
+        throw new OfficeApiError('office-api /v1/docx/parse response missing blocks array');
+    }
+    return data;
+}
+
+// ── POST /v1/docx/write (form field `markdown`) -> .docx binary ────────────
+// Verifies X-Office-Doc-SHA256 integrity; returns { content, sha256 }.
+async function writeDocx(markdown, config) {
+    const form = new URLSearchParams({ markdown: String(markdown || '') });
+    const resp = await request('docx/write', '/v1/docx/write', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form.toString(),
+    }, config);
+    const out = Buffer.from(await resp.arrayBuffer());
+    if (!out.length) throw new OfficeApiError('office-api /v1/docx/write returned empty body');
+    const expected = (resp.headers.get('x-office-doc-sha256') || '').toLowerCase();
+    const actual = crypto.createHash('sha256').update(out).digest('hex');
+    if (expected && expected !== actual) {
+        throw new OfficeApiError(`office-api docx integrity mismatch: header ${expected} != body ${actual}`);
+    }
+    return { content: out, sha256: actual };
+}
+
+module.exports = { health, parseXlsx, fillDocx, parseDocx, writeDocx, OfficeApiError, DEFAULT_URL };

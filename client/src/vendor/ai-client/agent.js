@@ -6,7 +6,8 @@
 // touches a page.
 
 import { newRolloutId } from './outcomes.js';
-import { consistencyVerdict, sampleToolPlan } from './consistency.js';
+import { selectByExecution } from './execution-selection.js';
+import { sampleToolPlan } from './consistency.js';
 
 const OLD_RESULT_CHARS = 1500;
 const DEFAULT_BUDGET = 240000;
@@ -80,7 +81,7 @@ export function requestMessages(messages, { system = '', budget = DEFAULT_BUDGET
  * send(text, onEvent) reports { type: 'text' }, { type: 'step' } and
  * { type: 'round' }, and resolves to { stopped, error, steps, empty }.
  */
-export function createAgent({ chat, tools = [], runTool, describe = () => ({}), changes = () => false, approve = async () => true, snapshot = () => '', settings = () => ({}), system = '', model = '', maxRounds = 12, maxOutputTokens = 8192, outcomes = null, consistency = 0 }) {
+export function createAgent({ chat, tools = [], runTool, describe = () => ({}), changes = () => false, approve = async () => true, snapshot = () => '', settings = () => ({}), system = '', model = '', maxRounds = 12, maxOutputTokens = 8192, outcomes = null, consistency = 0, sandbox = null, graders = null }) {
     const names = new Set(tools.map(tool => tool.function?.name).filter(Boolean));
     let messages = [];
     let running = null;
@@ -105,7 +106,7 @@ export function createAgent({ chat, tools = [], runTool, describe = () => ({}), 
         // Issue #57: plan-consistency verdict for write-class rounds, folded
         // into the turn's outcome detail so the tap jsonl records it.
         let selection = null;
-        const selSuffix = () => selection ? `; consistency k=${consistency + 1} samples=${selection.samples} agreement=${selection.agreement}` : '';
+        const selSuffix = () => selection ? `; consistency k=${consistency + 1} candidates=${selection.candidates.length} agreement=${selection.plan_agreement} grade=${selection.exec_grade}` : '';
         // Issue #33: one rollout per turn; each emitted outcome is its own
         // record under a stable event id, so confirmations and the turn's end
         // state are reported separately and neither is dropped as a duplicate.
@@ -145,8 +146,9 @@ export function createAgent({ chat, tools = [], runTool, describe = () => ({}), 
                     role: 'assistant', content: said.trim() ? said : null,
                     ...(calls.length ? { tool_calls: calls.map(call => ({ id: call.id, type: 'function', function: { name: call.name, arguments: JSON.stringify(call.input) } })) } : {}),
                 });
-                // Issue #57: write-class rounds get k extra samples at
-                // temperature > 0; the plans are compared, never executed.
+                // Issue #57/#68: write-class rounds get k extra samples at
+                // temperature > 0; every candidate plan (greedy first) runs on
+                // the caller's sandbox and is graded, the highest-graded wins.
                 // Read-only rounds keep single-sample latency.
                 if (consistency > 0 && calls.some(call => changes(call.name, call.input))) {
                     const samples = [];
@@ -160,11 +162,28 @@ export function createAgent({ chat, tools = [], runTool, describe = () => ({}), 
                         if (sample.stopped) break;
                         samples.push(sample);
                     }
-                    selection = consistencyVerdict(calls, samples);
+                    const candidates = [{ calls }, ...samples.filter(sample => sample.calls).map(sample => ({ calls: sample.calls }))];
+                    selection = await selectByExecution({
+                        candidates,
+                        sandbox: sandbox || { apply: async () => ({}) },
+                        graders: graders || { score: async () => 0.5 },
+                        stopped,
+                    });
                     if (selection) {
                         emit({ type: 'selection', selection });
-                        if (!selection.agreement) {
-                            console.warn('[agent] write-plan disagreement across', consistency + 1, 'samples:', selection.agreeCount, 'of', selection.samples, 'agree with the greedy plan');
+                        if (selection.chosen > 0 && candidates[selection.chosen]) {
+                            // A higher-graded candidate replaces the greedy plan: the
+                            // transcript entry is rewritten in place so the tool results
+                            // appended below still pair with the calls that ran.
+                            const replacement = candidates[selection.chosen].calls.map(call => ({ id: newId(), name: call.name, input: call.input }));
+                            const entry = transcript[transcript.length - 1];
+                            entry.tool_calls = replacement.map(call => ({ id: call.id, type: 'function', function: { name: call.name, arguments: JSON.stringify(call.input) } }));
+                            calls.length = 0;
+                            calls.push(...replacement);
+                            console.warn('[agent] execution selection picked candidate', selection.chosen, 'grade', selection.exec_grade, 'over the greedy plan');
+                        }
+                        if (!selection.plan_agreement) {
+                            console.warn('[agent] write-plan disagreement across', consistency + 1, 'candidates; graded selection resolved it, chosen', selection.chosen);
                         }
                     }
                 }

@@ -93,7 +93,7 @@ NODE_ENV=development FUSION_DOC_HOST=127.0.0.1 FUSION_DOC_LOCAL_AUTH=1 bash star
 | **BookStack** | Shelf → Chapter → Page 3-tier | `/api/books`, `/api/chapters` | ✅ |
 | **Zettlr** | Bidirectional links + knowledge graph | `/api/graph`, `/api/graph/search` | ✅ |
 | **D3.js** | Force-directed graph visualization | `/graph` page | ✅ |
-| **fusion-office office-api** | xlsx import + docx template fill (`:11492`) | `/api/office/import`, `/api/office/merge` | ✅ |
+| **fusion-office office-api** | xlsx/docx import + docx export + docx template fill (`:11492`) | `/api/office/import`, `/api/office/export/:id`, `/api/office/merge` | ✅ |
 | **fusion-office ai-client** | Chat panel transport (browser → fusion-gateway `:11432`) + rollout-tap outcomes | vendored `client/src/vendor/ai-client` | ✅ |
 | **Fusion-MLX** | Local Embedding + RAG | `/api/ai/embeddings`, `/api/rag/query` | ✅ |
 | **AI Copilot** | Inline AI (complete/rewrite/translate) | `/api/copilot/*` | ✅ |
@@ -181,8 +181,8 @@ fusion-doc/
 | GET | `/api/copilot/context/:id` | Page context for AI |
 | GET | `/api/office/status` | office-api availability + capability map |
 | POST | `/api/office/create` | Create Office document (422 — pending upstream write endpoint) |
-| POST | `/api/office/import` | Import .xlsx → HTML page (.docx/.pptx → 422 pending upstream) |
-| POST | `/api/office/export/:id` | Export page to Office format (422 — pending upstream) |
+| POST | `/api/office/import` | Import .xlsx/.docx → HTML page (.pptx → 422 pending upstream) |
+| POST | `/api/office/export/:id` | Export page to .docx via office-api /v1/docx/write (xlsx/pptx → 422 pending upstream) |
 | POST | `/api/office/preview/:id` | Preview Office document (422 — pending upstream) |
 | POST | `/api/office/merge` | Docx template merge via /v1/docx/fill |
 | GET/POST | `/api/templates` | Template CRUD |

@@ -3,8 +3,17 @@
 Vendored copy of `@fusion-office/ai-client` v0.1.0 (MIT), source:
 
 - Repo: `dahai80/fusion-office`, path `packages/ai-client/src`
-- Pinned commit: `4c42484d`
-- Vendored: 2026-11-28, for fusion-doc issue #90 (RFC office#64 leg H3)
+- Pinned commit: `37a64b57`
+- Vendored: 2026-11-28, for fusion-doc issue #90 (RFC office#64 leg H3); refreshed
+  2026-11-29 for fusion-doc issue #93 (adds execution-selection.js)
+
+## Publish status (issue #93)
+
+The upstream README documents "published to npm" as the consumption decision
+(fusion-office#65 / PR fusion-office#67), but the package is NOT on the npm
+registry (E404 on 2026-11-29) and fusion-office release.yml has no publish
+step — tracked in dahai80/fusion-office#<publish-issue>. Until it publishes,
+this vendored copy stays; delete it and pin the registry version once live.
 
 ## Why vendored
 

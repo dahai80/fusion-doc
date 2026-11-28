@@ -9,6 +9,7 @@ const { promisify } = require('util');
 const execFileAsync = promisify(execFile);
 
 const { notFound, error } = require('../utils/response');
+const { officeExport } = require('../services/office');
 // P1-P5 fix: stream downloads instead of readFileSync, avoiding OOM from loading large PDF/DOCX files fully into memory
 const { createReadStream, mkdirSync, writeFileSync, existsSync, statSync, unlinkSync } = require('fs');
 
@@ -86,11 +87,18 @@ function register(app) {
         break;
 
       case 'docx':
-        // issue #90 (RFC office#64 H2): the legacy pandoc/libreoffice docx serialization
-        // is deleted — office-api is the only office-format engine. Keep the same
-        // visible fail-fast as services/office.js until office-api ships the write leg.
-        console.warn(`[Export] docx export rejected for page ${id}: office-api has no document write endpoint yet`);
-        error(res, 'docx export is not available: fusion-office office-api has no document write (html->docx) endpoint yet (tracked in fusion-office upstream); markdown/html/pdf export and docx template fill are functional', 422);
+        // issue #92 (RFC office#64 H2): docx export via office-api /v1/docx/write
+        try {
+          const result = await officeExport(app, { page, format: 'docx' });
+          if (result.file_path && existsSync(result.file_path)) {
+            streamFile(res, result.file_path, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', `${page.slug || 'page'}.docx`, [result.file_path]);
+          } else {
+            error(res, 'docx export produced no file', 502);
+          }
+        } catch (e) {
+          console.warn(`[Export] docx export failed for page ${id}: ${e.message}`);
+          error(res, `docx export failed: ${e.message}`, e.status || 502);
+        }
         break;
 
       default:

@@ -1,10 +1,9 @@
-// Issue #57: execution-consistency selection for high-stakes write steps
-// (SheetAlign, arXiv 2611.26069). Zero-training: re-sample the write-class
-// round k extra times at temperature > 0 and compare the proposed tool plans.
-// Full execution-consistency would run each candidate in a workspace sandbox
-// and grade the results; no sandbox exists yet, so this is plan-level
-// consistency: agreement across samples is recorded, disagreement is logged
-// and reported into the tap jsonl, and the greedy plan still executes.
+// Issue #57: sampling helpers for execution-consistency selection on
+// high-stakes write steps (SheetAlign, arXiv 2611.26069). Zero-training:
+// re-sample the write-class round k extra times at temperature > 0. Since
+// issue #68 the verdict itself lives in execution-selection.js — every
+// candidate plan runs on a sandbox and is graded; this module keeps the
+// sampler and the plan signatures the selection grades against.
 
 // Issue #61: small models drift benignly between 42 and "42" and between
 // "=A1*2" and "A1*2"; the plans are the same write. Canonicalize scalar
@@ -63,20 +62,4 @@ export async function sampleToolPlan(chat, messages, options, stopped) {
         return { stopped: false, calls: null };
     }
     return { stopped: false, calls };
-}
-
-/**
- * Compare the greedy plan against the extra samples. With no valid extra
- * sample there is no verdict — the turn reports nothing.
- */
-export function consistencyVerdict(greedyCalls, samples) {
-    const valid = samples.filter(sample => sample && sample.calls);
-    if (!valid.length) return null;
-    const base = planSignature(greedyCalls);
-    const agreeing = valid.filter(sample => planSignature(sample.calls) === base).length;
-    return {
-        samples: valid.length,
-        agreement: agreeing === valid.length,
-        agreeCount: agreeing,
-    };
 }
