@@ -12,7 +12,7 @@ const assert = require('node:assert');
 let aiClient;
 
 test.before(async () => {
-    aiClient = await import('../../client/src/vendor/ai-client/index.js');
+    aiClient = await import('@fusion-office/ai-client');
 });
 
 // ── fetch stub helper: SSE stream with scripted chunks ─────────────────────
