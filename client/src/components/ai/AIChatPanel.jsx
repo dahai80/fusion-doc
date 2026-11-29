@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useUIStore } from '../../stores/uiStore';
 import { usePageStore } from '../../stores/pageStore';
-import { chatStreamEvents, createOutcomeReporter } from '../../vendor/ai-client/index.js';
+import { chatStreamEvents, createOutcomeReporter } from '@fusion-office/ai-client';
 import { useT } from '../../stores/langStore';
 
 // Convert assistant markdown output to editor-insertable HTML.
