@@ -7,6 +7,7 @@ import Suggestion from '@tiptap/suggestion';
 import { ReactRenderer } from '@tiptap/react';
 import tippy from 'tippy.js';
 import { t } from '../../stores/langStore';
+import { useUIStore } from '../../stores/uiStore';
 
 // Locale-sensitive command table — built on every filter, so a language switch takes effect on the next palette
 const commands = () => ([
@@ -131,7 +132,8 @@ async function handleSlashAction(editor, item) {
     let body = { page_id: pageId, text_before: textBefore, selected_text: selectedText, text_after: textAfter };
     if (item.language) body.language = item.language;
     if (item.command === 'custom') {
-        const prompt = window.prompt(t('输入 AI 指令:', 'Enter AI instruction:')); // i18n: user-facing
+        // issue #96 (S21): in-app prompt dialog instead of window.prompt
+        const prompt = await useUIStore.getState().showDialog({ kind: 'prompt', title: t('输入 AI 指令:', 'Enter AI instruction:') }); // i18n: user-facing
         if (!prompt) return;
         endpoint = '/copilot/command';
         body = { ...body, command: 'custom', prompt };
@@ -148,7 +150,8 @@ async function handleSlashAction(editor, item) {
     } catch (e) {
         // issue #69: show server rejections (e.g. 413 selection too large) visibly instead of failing silently
         console.error('[AISlashCommand] Error:', e);
-        window.alert(e.message || 'AI 请求失败'); // i18n: user-facing
+        // issue #96 (S21): in-app alert dialog instead of window.alert
+        useUIStore.getState().showDialog({ kind: 'alert', title: 'AI', message: e.message || 'AI 请求失败' }); // i18n: user-facing
         return;
     }
     if (result.trim()) {

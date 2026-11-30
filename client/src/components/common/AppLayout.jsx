@@ -6,6 +6,7 @@ import Sidebar from '../sidebar/Sidebar';
 import AIChatPanel from '../ai/AIChatPanel';
 import StatusBar from './StatusBar';
 import SearchModal from './SearchModal';
+import AppDialog from './AppDialog';
 
 export default function AppLayout() {
     const sidebarOpen = useUIStore((s) => s.sidebarOpen);
@@ -28,6 +29,7 @@ export default function AppLayout() {
             </div>
             {!isEmbedded && <StatusBar />}
             <SearchModal open={searchOpen} onClose={closeSearch} />
+            <AppDialog />
         </div>
     );
 }

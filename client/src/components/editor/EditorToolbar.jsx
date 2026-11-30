@@ -1,5 +1,6 @@
 import React from 'react';
 import { t } from '../../stores/langStore';
+import { useUIStore } from '../../stores/uiStore';
 
 export default function EditorToolbar({ editor }) {
     if (!editor) return null;
@@ -45,12 +46,13 @@ export default function EditorToolbar({ editor }) {
             <Divider />
             {/* i18n: user-facing */}
             {btn(t('插入表格', 'Insert table'), '⊞', () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())}
-            {btn(t('插入图片', 'Insert image'), '🖼', () => { // i18n: user-facing
-                const url = window.prompt(t('图片 URL:', 'Image URL:')); // i18n: user-facing
+            {btn(t('插入图片', 'Insert image'), '🖼', async () => { // i18n: user-facing
+                // issue #96 (S21): in-app prompt dialog instead of window.prompt
+                const url = await useUIStore.getState().showDialog({ kind: 'prompt', title: t('图片 URL:', 'Image URL:') }); // i18n: user-facing
                 if (url) editor.chain().focus().setImage({ src: url }).run();
             })}
-            {btn(t('插入链接', 'Insert link'), '🔗', () => { // i18n: user-facing
-                const url = window.prompt(t('链接 URL:', 'Link URL:')); // i18n: user-facing
+            {btn(t('插入链接', 'Insert link'), '🔗', async () => { // i18n: user-facing
+                const url = await useUIStore.getState().showDialog({ kind: 'prompt', title: t('链接 URL:', 'Link URL:') }); // i18n: user-facing
                 if (url) editor.chain().focus().setLink({ href: url }).run();
             })}
             {/* i18n: user-facing */}

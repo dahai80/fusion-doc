@@ -30,7 +30,7 @@ export default function HomePage() {
         <div className="flex-1 overflow-auto p-8">
             <div className="max-w-4xl mx-auto">
                 <div className="mb-8">
-                    <h1 className="text-4xl font-bold bg-gradient-to-r from-brand-400 to-brand-600 bg-clip-text text-transparent">
+                    <h1 className="text-4xl font-semibold bg-gradient-to-r from-brand-400 to-brand-600 bg-clip-text text-transparent">
                         Fusion-Doc
                     </h1>
                     <p className="text-gray-400 mt-2">

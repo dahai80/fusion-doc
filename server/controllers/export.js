@@ -10,6 +10,7 @@ const execFileAsync = promisify(execFile);
 
 const { notFound, error } = require('../utils/response');
 const { officeExport } = require('../services/office');
+const { palette } = require('../utils/color-tokens');
 // P1-P5 fix: stream downloads instead of readFileSync, avoiding OOM from loading large PDF/DOCX files fully into memory
 const { createReadStream, mkdirSync, writeFileSync, existsSync, statSync, unlinkSync } = require('fs');
 
@@ -112,7 +113,7 @@ function htmlTemplate(title, content) {
   const safeTitle = title.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   return `<!DOCTYPE html><html lang="zh-CN"><head>
 <meta charset="utf-8"><title>${safeTitle}</title>
-<style>body{max-width:800px;margin:0 auto;padding:2em;font-family:-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.6;color:#334;background:#fff}img{max-width:100%}pre{background:#f5f5f5;padding:1em;overflow-x:auto}code{background:#f0f0f0;padding:.2em .4em;border-radius:3px}</style>
+<style>body{max-width:800px;margin:0 auto;padding:2em;font-family:-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.6;color:${palette.gray600};background:${palette.white}}img{max-width:100%}pre{background:${palette.gray100};padding:1em;overflow-x:auto}code{background:${palette.gray200};padding:.2em .4em;border-radius:3px}</style>
 </head><body>${content}</body></html>`;
 }
 

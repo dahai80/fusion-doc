@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const config = require('./config');
+const { palette } = require('./utils/color-tokens');
 
 let db = null;
 const DB_DIR = path.join(config.dataDir, 'db');
@@ -265,7 +266,7 @@ function getInitialSchema() {
     -- Tags
     CREATE TABLE IF NOT EXISTS tags (
       id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE,
-      color TEXT DEFAULT '#6366f1', created_at TEXT DEFAULT (datetime('now'))
+      color TEXT DEFAULT '${palette.indigo500}', created_at TEXT DEFAULT (datetime('now'))
     );
 
     -- Page-tag associations
