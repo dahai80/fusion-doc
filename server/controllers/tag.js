@@ -5,6 +5,7 @@
 const { parseBody } = require('../middleware/body-parser');
 const { uid, parsePaging } = require('../utils/helpers');
 const { list, created } = require('../utils/response');
+const { palette } = require('../utils/color-tokens');
 
 function register(app) {
   const { db } = app;
@@ -18,7 +19,7 @@ function register(app) {
 
   app.registerRoute('POST', '/api/tags', async (req, res) => {
     const body = await parseBody(req);
-    const tag = { id: uid(), name: body.name, color: body.color || '#6366f1' };
+    const tag = { id: uid(), name: body.name, color: body.color || palette.indigo500 };
     if (db) { db.prepare('INSERT OR IGNORE INTO tags (id, name, color) VALUES (?, ?, ?)').run(tag.id, tag.name, tag.color); }
     else { require('../db').writeJSON('tags', tag.id, tag); }
     created(res, tag);

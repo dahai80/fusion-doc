@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../../stores/authStore';
 import { api } from '../../lib/api';
 import { useT } from '../../stores/langStore';
+import { useUIStore } from '../../stores/uiStore';
 
 function fmtSize(n) {
     if (!n && n !== 0) return '-';
@@ -49,7 +50,10 @@ export default function AdminPage() {
     };
 
     const handleRestore = async (name) => {
-        if (!window.confirm(t(`确认从 ${name} 恢复? 当前库将先存为回滚点。`, `Restore from ${name}? Current DB will be snapshotted first.`))) return; // i18n: user-facing
+        // issue #96 (S21): in-app confirm dialog instead of window.confirm
+        const showDialog = useUIStore.getState().showDialog;
+        const ok = await showDialog({ kind: 'confirm', title: t('恢复备份', 'Restore backup'), message: t(`确认从 ${name} 恢复? 当前库将先存为回滚点。`, `Restore from ${name}? Current DB will be snapshotted first.`) }); // i18n: user-facing
+        if (!ok) return;
         setBusy('restore');
         setMsg('');
         try {
@@ -71,7 +75,7 @@ export default function AdminPage() {
     return (
         <div className="flex-1 overflow-auto p-8">
             <div className="max-w-3xl mx-auto">
-                <h1 className="text-3xl font-bold mb-6">{t('管理后台', 'Admin Console')}{/* i18n: user-facing */}</h1>
+                <h1 className="text-3xl font-semibold mb-6">{t('管理后台', 'Admin Console')}{/* i18n: user-facing */}</h1>
 
                 <div className="bg-surface-1 border border-surface-3 rounded-xl p-5 mb-4">
                     <h2 className="text-lg font-semibold mb-3">{t('数据备份', 'Data Backup')}{/* i18n: user-facing */}</h2>

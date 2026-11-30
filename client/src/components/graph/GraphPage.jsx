@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { api } from '../../lib/api';
 import { useT } from '../../stores/langStore';
+import { palette } from '../../theme/tokens';
 
 export default function GraphPage() {
     const svgRef = useRef(null);
@@ -60,7 +61,7 @@ export default function GraphPage() {
             .selectAll('line')
             .data(edges)
             .join('line')
-            .attr('stroke', '#4b5563')
+            .attr('stroke', palette.gray600)
             .attr('stroke-opacity', 0.6)
             .attr('stroke-width', 1.5);
 
@@ -69,7 +70,7 @@ export default function GraphPage() {
             .data(edges.filter(e => e.label))
             .join('text')
             .text(d => d.label)
-            .attr('fill', '#6b7280')
+            .attr('fill', palette.gray500)
             .attr('font-size', 10)
             .attr('text-anchor', 'middle');
 
@@ -96,8 +97,8 @@ export default function GraphPage() {
 
         node.append('circle')
             .attr('r', d => d.score ? 8 + d.score * 10 : 8)
-            .attr('fill', d => d.score ? '#818cf8' : '#6366f1')
-            .attr('stroke', '#1e1b4b')
+            .attr('fill', d => d.score ? palette.indigo400 : palette.indigo500)
+            .attr('stroke', palette.indigo950)
             .attr('stroke-width', 2)
             .style('cursor', 'pointer')
             .on('click', (event, d) => {
@@ -107,7 +108,7 @@ export default function GraphPage() {
         node.append('text')
             .text(d => (d.title || '').slice(0, 20))
             .attr('dy', -14)
-            .attr('fill', '#d1d5db')
+            .attr('fill', palette.gray300)
             .attr('font-size', 11)
             .attr('text-anchor', 'middle')
             .style('pointer-events', 'none');

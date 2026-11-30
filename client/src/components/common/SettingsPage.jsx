@@ -22,7 +22,7 @@ export default function SettingsPage() {
     return (
         <div className="flex-1 overflow-auto p-8">
             <div className="max-w-2xl mx-auto">
-                <h1 className="text-3xl font-bold mb-6">{t('设置', 'Settings')}</h1>{/* i18n: user-facing */}
+                <h1 className="text-3xl font-semibold mb-6">{t('设置', 'Settings')}</h1>{/* i18n: user-facing */}
 
                 <div className="bg-surface-1 border border-surface-3 rounded-xl p-5 mb-4">
                     <h2 className="text-lg font-semibold mb-3">{t('账号', 'Account')}</h2>{/* i18n: user-facing */}

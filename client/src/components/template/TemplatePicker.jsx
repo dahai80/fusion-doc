@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
 import { useT } from '../../stores/langStore';
+import { useUIStore } from '../../stores/uiStore';
 
 export default function TemplatePicker({ onSelect, onClose }) {
     const t = useT();
@@ -19,7 +20,9 @@ export default function TemplatePicker({ onSelect, onClose }) {
     const filtered = category === 'all' ? templates : templates.filter(t => t.category === category);
 
     const handleSelect = async (tpl) => {
-        const title = window.prompt(t('文档标题:', 'Document title:'), tpl.name); // i18n: user-facing
+        // issue #96 (S21): in-app prompt dialog instead of window.prompt
+        const showDialog = useUIStore.getState().showDialog;
+        const title = await showDialog({ kind: 'prompt', title: t('文档标题:', 'Document title:'), defaultValue: tpl.name }); // i18n: user-facing
         if (!title) return;
         try {
             const result = await api('POST', `/templates/${tpl.id}/instantiate`, { title });
