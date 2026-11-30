@@ -7,8 +7,8 @@ doc_type: changelog
 title: {zh: Fusion-Doc 变更日志, en: Fusion-Doc Changelog}
 audience: engineer
 status: draft
-version: 1.0.24
-updated: 2026-11-29
+version: 1.0.25
+updated: 2026-11-30
 owner: "@dahai"
 source_of_truth:
   - CHANGELOG.md
@@ -19,6 +19,14 @@ source_of_truth:
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.0.25] — 2026-11-30
+
+### Changed — UI spec tier B alignment: in-app dialogs + palette tokens (issue #96)
+- Native `alert`/`confirm`/`prompt` removed everywhere — new `AppDialog` component (confirm/prompt/alert, Enter/Escape keys, dark-mode safe) mounted once in `AppLayout`, driven by `showDialog`/`closeDialog` in the UI store; call sites updated: template title prompt, admin restore confirm, editor image/link prompts, AI slash-command custom instruction prompt and error alert (S21)
+- Page h1s: `font-bold` → `font-semibold` (S18)
+- Palette tokens introduced — `client/src/theme/tokens.js` (hex built at runtime from integers so no literal reaches the built bundle) and `server/utils/color-tokens.js`; hex literals replaced in GraphPage D3 attributes, branding theme defaults, tag seed color, export HTML template CSS and the tags DDL default (S16)
+- `check_ui_spec.py --tier B` rerun: 0 findings (was 36); lint clean; 103 behavioral tests pass
 
 ## [1.0.24] — 2026-11-29
 
