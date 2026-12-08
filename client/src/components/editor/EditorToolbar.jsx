@@ -5,11 +5,16 @@ import { useUIStore } from '../../stores/uiStore';
 export default function EditorToolbar({ editor }) {
     if (!editor) return null;
 
-    const btn = (title, icon, command, className = '') => (
+    const btn = (title, icon, command, active = false) => (
         <button
             title={title}
+            aria-pressed={active || undefined}
             onClick={() => command()}
-            className={`px-2 py-1 text-sm rounded hover:bg-surface-2 text-gray-300 hover:text-white transition-colors ${className}`}
+            className={`px-2 py-1 text-sm rounded transition-colors ${
+                active
+                    ? 'bg-brand-600/20 text-accent-fg'
+                    : 'text-surface-fg-2 hover:bg-surface-2 hover:text-surface-fg'
+            }`}
         >
             {icon}
         </button>
@@ -18,31 +23,31 @@ export default function EditorToolbar({ editor }) {
     return (
         <div className="border-b border-surface-3 px-4 py-1.5 flex items-center gap-1 flex-wrap bg-surface-1/50">
             {btn(t('加粗', 'Bold') + ' Cmd+B', <b>B</b>, () => editor.chain().focus().toggleBold().run(), // i18n: user-facing
-                editor.isActive('bold') ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('bold'))}
             {btn(t('斜体', 'Italic') + ' Cmd+I', <i>I</i>, () => editor.chain().focus().toggleItalic().run(), // i18n: user-facing
-                editor.isActive('italic') ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('italic'))}
             {btn(t('下划线', 'Underline') + ' Cmd+U', <u>U</u>, () => editor.chain().focus().toggleUnderline().run(), // i18n: user-facing
-                editor.isActive('underline') ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('underline'))}
             {btn(t('删除线', 'Strikethrough'), <s>S</s>, () => editor.chain().focus().toggleStrike().run(), // i18n: user-facing
-                editor.isActive('strike') ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('strike'))}
             <Divider />
             {btn(t('标题1', 'Heading 1'), 'H1', () => editor.chain().focus().toggleHeading({ level: 1 }).run(), // i18n: user-facing
-                editor.isActive('heading', { level: 1 }) ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('heading', { level: 1 }))}
             {btn(t('标题2', 'Heading 2'), 'H2', () => editor.chain().focus().toggleHeading({ level: 2 }).run(), // i18n: user-facing
-                editor.isActive('heading', { level: 2 }) ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('heading', { level: 2 }))}
             {btn(t('标题3', 'Heading 3'), 'H3', () => editor.chain().focus().toggleHeading({ level: 3 }).run(), // i18n: user-facing
-                editor.isActive('heading', { level: 3 }) ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('heading', { level: 3 }))}
             <Divider />
             {btn(t('无序列表', 'Bullet list'), '•', () => editor.chain().focus().toggleBulletList().run(), // i18n: user-facing
-                editor.isActive('bulletList') ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('bulletList'))}
             {btn(t('有序列表', 'Ordered list'), '1.', () => editor.chain().focus().toggleOrderedList().run(), // i18n: user-facing
-                editor.isActive('orderedList') ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('orderedList'))}
             {btn(t('任务列表', 'Task list'), '☑', () => editor.chain().focus().toggleTaskList().run(), // i18n: user-facing
-                editor.isActive('taskList') ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('taskList'))}
             {btn(t('引用', 'Quote'), '❝', () => editor.chain().focus().toggleBlockquote().run(), // i18n: user-facing
-                editor.isActive('blockquote') ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('blockquote'))}
             {btn(t('代码块', 'Code block'), '</>', () => editor.chain().focus().toggleCodeBlock().run(), // i18n: user-facing
-                editor.isActive('codeBlock') ? 'bg-surface-2 text-white' : '')}
+                editor.isActive('codeBlock'))}
             <Divider />
             {/* i18n: user-facing */}
             {btn(t('插入表格', 'Insert table'), '⊞', () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())}
