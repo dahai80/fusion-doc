@@ -33,7 +33,7 @@ export default function AuthPage({ mode = 'login' }) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full px-3 py-2 rounded border border-surface-2 bg-surface-0 text-surface-fg outline-none focus:border-primary"
+                    className="w-full px-3 py-2 rounded border border-surface-2 bg-surface-0 text-surface-fg outline-none focus:border-focus-ring focus:ring-1 focus:ring-focus-ring"
                 />
                 {isSetup && (
                     <input
@@ -41,7 +41,7 @@ export default function AuthPage({ mode = 'login' }) {
                         placeholder={t("显示名称", "Display name") /* i18n: user-facing */}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full px-3 py-2 rounded border border-surface-2 bg-surface-0 text-surface-fg outline-none focus:border-primary"
+                        className="w-full px-3 py-2 rounded border border-surface-2 bg-surface-0 text-surface-fg outline-none focus:border-focus-ring focus:ring-1 focus:ring-focus-ring"
                     />
                 )}
                 <input
@@ -50,12 +50,12 @@ export default function AuthPage({ mode = 'login' }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="w-full px-3 py-2 rounded border border-surface-2 bg-surface-0 text-surface-fg outline-none focus:border-primary"
+                    className="w-full px-3 py-2 rounded border border-surface-2 bg-surface-0 text-surface-fg outline-none focus:border-focus-ring focus:ring-1 focus:ring-focus-ring"
                 />
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-2 rounded bg-primary text-white font-medium disabled:opacity-50"
+                    className="w-full py-2 rounded bg-primary hover:bg-primary-hover text-white font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1 disabled:opacity-50"
                 >
                     {loading ? t('处理中…', 'Working…') : (isSetup ? t('完成安装', 'Finish setup') : t('登录', 'Sign in'))}{/* i18n: user-facing */}
                 </button>

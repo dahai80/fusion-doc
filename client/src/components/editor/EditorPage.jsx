@@ -155,7 +155,7 @@ export default function EditorPage() {
                     value={currentPage.title || ''}
                     onChange={(e) => handleTitleChange(e.target.value)}
                     placeholder={t("文档标题", "Document title")} // i18n: user-facing
-                    className="text-xl font-semibold bg-transparent border-none outline-none flex-1 text-gray-100 placeholder-gray-500"
+                    className="text-xl font-semibold bg-transparent border-none outline-none flex-1 text-surface-fg placeholder-gray-500"
                 />
                 <button
                     onClick={toggleAIPanel}
