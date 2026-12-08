@@ -70,7 +70,7 @@ export default function Sidebar() {
                                 onClick={() => navigate(`/page/${page.id}`)}
                                 className={`w-full text-left px-2 py-1.5 rounded text-sm flex items-center gap-2 transition-colors ${
                                     activePageId === page.id
-                                        ? 'bg-brand-600/20 text-brand-300'
+                                        ? 'bg-brand-600/20 text-accent-fg'
                                         : 'hover:bg-surface-2'
                                 }`}
                                 style={activePageId !== page.id ? { color: 'var(--text-primary)' } : {}}
@@ -91,7 +91,7 @@ export default function Sidebar() {
                                 onClick={() => navigate(`/page/${page.id}`)}
                                 className={`w-full text-left px-2 py-1.5 rounded text-sm flex items-center gap-2 transition-colors ${
                                     activePageId === page.id
-                                        ? 'bg-brand-600/20 text-brand-300'
+                                        ? 'bg-brand-600/20 text-accent-fg'
                                         : 'hover:bg-surface-2'
                                 }`}
                                 style={activePageId !== page.id ? { color: 'var(--text-primary)' } : {}}
