@@ -16,6 +16,7 @@
         --text-primary: #0f172a;
         --text-secondary: #475569;
         --text-muted: #94a3b8;
+        --accent-fg: #4338ca;
         --focus-ring: #4f46e5;
         --border-color: #e2e8f0;
         --scrollbar-thumb: #cbd5e1;
@@ -30,6 +31,7 @@
         --text-primary: #f1f5f9;
         --text-secondary: #94a3b8;
         --text-muted: #64748b;
+        --accent-fg: #a5b4fc;
         --focus-ring: #818cf8;
         --border-color: #334155;
         --scrollbar-thumb: #475569;
