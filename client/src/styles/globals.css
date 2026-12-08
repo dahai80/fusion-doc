@@ -66,6 +66,87 @@
 }
 
 @layer components {
+    /* ── auth page backdrop: two slow-drifting brand glows + a faint dot grid fading out from the centre ── */
+    .auth-backdrop {
+        --auth-glow-a: rgba(99, 102, 241, 0.16);
+        --auth-glow-b: rgba(16, 185, 129, 0.10);
+        --auth-dot: rgba(15, 23, 42, 0.07);
+        isolation: isolate;
+        overflow: hidden;
+    }
+
+    .dark .auth-backdrop {
+        --auth-glow-a: rgba(99, 102, 241, 0.22);
+        --auth-glow-b: rgba(16, 185, 129, 0.09);
+        --auth-dot: rgba(241, 245, 249, 0.06);
+    }
+
+    .auth-backdrop::before,
+    .auth-backdrop::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        width: 70vmax;
+        height: 70vmax;
+        border-radius: 50%;
+        pointer-events: none;
+        will-change: transform;
+    }
+
+    .auth-backdrop::before {
+        top: -32vmax;
+        left: -22vmax;
+        background: radial-gradient(circle, var(--auth-glow-a) 0, transparent 62%);
+        animation: auth-drift-a 42s ease-in-out infinite alternate;
+    }
+
+    .auth-backdrop::after {
+        bottom: -36vmax;
+        right: -24vmax;
+        background: radial-gradient(circle, var(--auth-glow-b) 0, transparent 62%);
+        animation: auth-drift-b 55s ease-in-out infinite alternate;
+    }
+
+    .auth-card {
+        background: color-mix(in srgb, var(--surface-1) 86%, transparent);
+        border: 1px solid color-mix(in srgb, var(--surface-3) 45%, transparent);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 48px -12px rgba(15, 23, 42, 0.18);
+        -webkit-backdrop-filter: blur(18px) saturate(1.2);
+        backdrop-filter: blur(18px) saturate(1.2);
+    }
+
+    .dark .auth-card {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 48px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-dots {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        pointer-events: none;
+        background-image: radial-gradient(var(--auth-dot) 1px, transparent 1.4px);
+        background-size: 20px 20px;
+        -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 100%);
+        mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 100%);
+    }
+
+    @keyframes auth-drift-a {
+        50% { transform: translate(14vmax, 8vmax) scale(1.08); }
+        to { transform: translate(26vmax, 18vmax) scale(1.18); }
+    }
+
+    @keyframes auth-drift-b {
+        50% { transform: translate(-12vmax, -6vmax) scale(1.06); }
+        to { transform: translate(-24vmax, -16vmax) scale(1.14); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .auth-backdrop::before,
+        .auth-backdrop::after {
+            animation: none;
+        }
+    }
+
     .tiptap-editor .ProseMirror {
         outline: none;
         min-height: 400px;

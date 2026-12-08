@@ -21,10 +21,11 @@ export const useAuthStore = create((set, get) => ({
     user: loadUser(),
     loading: false,
     error: null,
+    errorCode: null,
 
     // Startup probe: installed? If a token exists, verify via /api/users/me
     async bootstrap() {
-        set({ loading: true, error: null });
+        set({ loading: true, error: null, errorCode: null });
         try {
             const setup = await api('GET', '/system/setup');
             const needsSetup = setup?.setup === true || setup?.data?.setup === true;
@@ -51,7 +52,7 @@ export const useAuthStore = create((set, get) => ({
     },
 
     async login(email, password) {
-        set({ loading: true, error: null });
+        set({ loading: true, error: null, errorCode: null });
         try {
             const data = await api('POST', '/auth/login', { email, password });
             const token = data?.token;
@@ -64,13 +65,13 @@ export const useAuthStore = create((set, get) => ({
             set({ token, user, loading: false });
             return user;
         } catch (e) {
-            set({ loading: false, error: e.message });
+            set({ loading: false, error: e.message, errorCode: e.code || null });
             throw e;
         }
     },
 
     async setup(email, name, password) {
-        set({ loading: true, error: null });
+        set({ loading: true, error: null, errorCode: null });
         try {
             const data = await api('POST', '/auth/setup', { email, name, password });
             const token = data?.token;
@@ -83,7 +84,7 @@ export const useAuthStore = create((set, get) => ({
             set({ token, user, loading: false });
             return user;
         } catch (e) {
-            set({ loading: false, error: e.message });
+            set({ loading: false, error: e.message, errorCode: e.code || null });
             throw e;
         }
     },
