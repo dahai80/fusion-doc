@@ -41,7 +41,8 @@ export default function App() {
 
     // P0-F1: not installed → install page; installed but not logged in → login page
     // issue #51: shell-embedded mode skips the local login/install gates (host manages the session, gateway injects the service credential)
-    if (!isEmbedded && needsSetup) return <AuthPage mode="setup" />;
+    // needsSetup is probed once at boot; a successful setup stores token + user, which must end the setup gate without a reload
+    if (!isEmbedded && needsSetup && !(token && user)) return <AuthPage mode="setup" />;
     if (!isEmbedded && (!token || !user)) return <AuthPage mode="login" />;
 
     return (

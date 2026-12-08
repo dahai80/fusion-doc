@@ -64,9 +64,18 @@ export async function api(method, path, body = null, reqOpts = {}) {
         // P0-F1: on 401 clear the token so the App gate returns to the login page
         if (res.status === 401 && !isAuthPath) clearTokenOn401();
         const err = await res.json().catch(() => ({ message: res.statusText }));
-        throw new Error(err.message || `API ${res.status}`);
+        throw apiError(err, res.status);
     }
     return res.json();
+}
+
+// Server error bodies are { error: <message>, code: <CODE> } (server errorResponse); keep the code for callers.
+function apiError(err, status) {
+    const message = (typeof err?.error === 'string' && err.error) || err?.message || `API ${status}`;
+    const e = new Error(message);
+    e.status = status;
+    if (err?.code) e.code = err.code;
+    return e;
 }
 
 // issue #71: binary download (page export) — same auth/base as api(), blob response.
@@ -81,7 +90,7 @@ export async function apiBlob(path, timeoutMs = 60000) {
         if (!res.ok) {
             if (res.status === 401 && !isEmbedded) clearTokenOn401();
             const err = await res.json().catch(() => ({ message: res.statusText }));
-            throw new Error(err.message || `API ${res.status}`);
+            throw apiError(err, res.status);
         }
         return await res.blob();
     } catch (e) {
@@ -127,7 +136,7 @@ export async function apiStream(path, body, onChunk, onDone, reqOpts = {}) {
         if (idleTimer) clearTimeout(idleTimer);
         // issue #69: pass through the backend error body message (e.g. the actionable SELECTION_TOO_LONG hint) instead of a bare status code
         const err = await res.json().catch(() => ({ message: `API ${res.status}` }));
-        throw new Error(err.message || `API ${res.status}`);
+        throw apiError(err, res.status);
     }
     const reader = res.body.getReader();
     const decoder = new TextDecoder();

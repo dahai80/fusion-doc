@@ -5,7 +5,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useT } from '../../stores/langStore';
 
 export default function AuthPage({ mode = 'login' }) {
-    const { login, setup, error, loading } = useAuthStore();
+    const { login, setup, error, errorCode, loading } = useAuthStore();
     const [email, setEmail] = useState('');
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
@@ -20,13 +20,21 @@ export default function AuthPage({ mode = 'login' }) {
         } catch (_) { /* error already stored in the store */ }
     };
 
+    // LOCAL_AUTH_DISABLED (410): this instance delegates accounts to fusion-identity, so local sign-in can never succeed here
+    const errorText = errorCode === 'LOCAL_AUTH_DISABLED'
+        ? t('本实例未开启本地账号登录，账号由 fusion-identity 统一管理', 'Local sign-in is disabled on this instance; accounts are managed by fusion-identity') // i18n: user-facing
+        : errorCode === 'AUTH_FAILED'
+            ? t('邮箱或密码错误', 'Invalid email or password') // i18n: user-facing
+            : error;
+
     return (
-        <div className="h-screen flex items-center justify-center bg-surface-0">
-            <form onSubmit={submit} className="w-full max-w-sm bg-surface-1 rounded-xl shadow-lg p-8 space-y-4">
+        <div className="auth-backdrop relative min-h-screen min-h-[100dvh] flex items-center justify-center bg-surface-0 px-4 py-10">
+            <div className="auth-dots" aria-hidden="true" />
+            <form onSubmit={submit} className="auth-card relative w-full max-w-sm rounded-2xl p-6 sm:p-8 space-y-4">
                 <h1 className="text-xl font-semibold text-surface-fg">
                     {isSetup ? t('初始化 Fusion-Doc 管理员', 'Initialize Fusion-Doc admin') : t('登录 Fusion-Doc', 'Sign in to Fusion-Doc')}{/* i18n: user-facing */}
                 </h1>
-                {error && <div className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 rounded p-2">{error}</div>}
+                {errorText && <div role="alert" className="text-sm text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-950/40 rounded-lg px-3 py-2">{errorText}</div>}
                 <input
                     type="email"
                     placeholder={t("邮箱", "Email") /* i18n: user-facing */}
