@@ -1,10 +1,10 @@
 // =============================================================================
-// Fusion-Doc — office-api delegation boundary tests (issue #90, #92; RFC office#64 H2)
+// Fusion-Doc — office-api delegation boundary tests (issue #90, #92, #32; RFC office#64 H2)
 // office-api (:11492) is the single office-format engine. These tests pin the
-// delegation boundaries: xlsx/docx import reach office-api, docx export goes
-// through /v1/docx/write, pptx import and xlsx/pptx export still fail fast,
-// and both export routes (/api/office/export/:id and /api/export/:format/:id)
-// stream the office-api-produced docx.
+// delegation boundaries: xlsx/docx import reach office-api, docx/xlsx/pptx
+// export go through /v1/{fmt}/write, pptx import still fails fast, and both
+// export routes (/api/office/export/:id and /api/export/:format/:id) stream
+// the office-api-produced binary.
 // =============================================================================
 
 const { test } = require('node:test');
@@ -44,10 +44,9 @@ const stub = http.createServer((req, res) => {
             }));
             return;
         }
-        if (req.url === '/v1/docx/write') {
-            // accept urlencoded markdown, echo a fake docx + integrity header
-            const markdown = decodeURIComponent(raw.toString().replace(/^markdown=/, '')).replace(/\+/g, ' ');
-            assert.ok(markdown.length > 0, 'markdown field must reach office-api');
+        if (req.url === '/v1/docx/write' || req.url === '/v1/xlsx/write' || req.url === '/v1/pptx/write') {
+            // accept urlencoded markdown/slides, echo a fake binary + integrity header
+            assert.ok(raw.length > 0, 'markdown field must reach office-api');
             const sha = crypto.createHash('sha256').update(DOCX_BYTES).digest('hex');
             res.writeHead(200, { 'Content-Type': 'application/json', 'X-Office-Doc-SHA256': sha });
             res.end(DOCX_BYTES);
@@ -137,11 +136,28 @@ test('docx export delegates to office-api /v1/docx/write and verifies integrity 
     fs.unlinkSync(result.file_path);
 });
 
-test('xlsx export still fails fast: office-api has no xlsx write endpoint yet', async () => {
-    await assert.rejects(
-        () => officeExport(appStub(stubConfig()), { page: { id: 'p1' }, format: 'xlsx' }),
-        (e) => e instanceof officeApi.OfficeApiError && e.status === 422 && /xlsx write/.test(e.message)
+test('xlsx export delegates to office-api /v1/xlsx/write (issue #32)', async () => {
+    const result = await officeExport(
+        appStub(stubConfig()),
+        { page: { id: 'p1', markdown: '## S\n\n| a | 1 |' }, format: 'xlsx' }
     );
+    assert.equal(result.success, true);
+    assert.ok(stubCalls.includes('POST /v1/xlsx/write'), 'office-api xlsx write endpoint must be called');
+    assert.ok(fs.existsSync(result.file_path));
+    assert.ok(fs.readFileSync(result.file_path).equals(DOCX_BYTES));
+    fs.unlinkSync(result.file_path);
+});
+
+test('pptx export delegates to office-api /v1/pptx/write format=markdown (issue #32)', async () => {
+    const result = await officeExport(
+        appStub(stubConfig()),
+        { page: { id: 'p1', markdown: '## Slide 1\n\nbody' }, format: 'pptx' }
+    );
+    assert.equal(result.success, true);
+    assert.ok(stubCalls.includes('POST /v1/pptx/write'), 'office-api pptx write endpoint must be called');
+    assert.ok(fs.existsSync(result.file_path));
+    assert.ok(fs.readFileSync(result.file_path).equals(DOCX_BYTES));
+    fs.unlinkSync(result.file_path);
 });
 
 // ── /api/export/:format/docx must stream the office-api docx ────────────────

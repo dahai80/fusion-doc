@@ -2,7 +2,7 @@
 // Office import/export panel
 // =============================================================================
 import { useState, useEffect } from 'react';
-import { api, apiUpload } from '../../lib/api';
+import { api, apiBlob, apiUpload } from '../../lib/api';
 import { useT } from '../../stores/langStore';
 
 export default function OfficePanel({ pageId, pageTitle }) {
@@ -22,23 +22,17 @@ export default function OfficePanel({ pageId, pageTitle }) {
         setExporting(true);
         setErr('');
         try {
-            const res = await fetch(`/api/office/export/${pageId}`, {
+            const blob = await apiBlob(`/office/export/${pageId}`, 60000, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ format }),
             });
-            if (res.ok) {
-                const blob = await res.blob();
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${pageTitle || 'export'}.${format}`;
-                a.click();
-                URL.revokeObjectURL(url);
-            } else {
-                const body = await res.json().catch(() => ({}));
-                setErr(body.message || body.error || `Export failed (${res.status})`);
-            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${pageTitle || 'export'}.${format}`;
+            a.click();
+            URL.revokeObjectURL(url);
         } catch (e) {
             console.error('[Office] Export error:', e);
             setErr(e.message);
@@ -79,7 +73,7 @@ export default function OfficePanel({ pageId, pageTitle }) {
             )}
             {status?.available && status.capabilities && !status.capabilities.docx_export && (
                 <div className="text-xs text-zinc-400 bg-surface-2 rounded p-2">
-                    {t('当前 office-api 支持 xlsx/docx 导入、docx 导出与模板填充；xlsx/pptx 转换待上游支持', 'office-api currently supports xlsx/docx import, docx export and template fill; xlsx/pptx conversion awaits upstream support')}{/* i18n: user-facing */}
+                    {t('当前 office-api 版本不支持导出，请升级 fusion-office office-api (:11492)', 'office-api version does not support export; upgrade fusion-office office-api (:11492)')}{/* i18n: user-facing */}
                 </div>
             )}
             {err && (
