@@ -158,6 +158,6 @@ test('getOfficeStatus exposes backend + capability map', async () => {
     assert.equal(s.capabilities.docx_fill, true);
     assert.equal(s.capabilities.docx_import, true);
     assert.equal(s.capabilities.docx_export, true);
-    assert.equal(s.capabilities.export, false); // legacy aggregate: xlsx/pptx export pending
+    assert.equal(s.capabilities.export, true); // docx/xlsx/pptx export live (issue #32)
     assert.equal(s.capabilities.pptx, false);
 });

@@ -5,10 +5,12 @@
 //   xlsx import   /v1/xlsx/parse (sheets -> HTML tables)
 //   docx import   /v1/docx/parse (blocks -> HTML page, issue #92)
 //   docx export   /v1/docx/write (markdown -> .docx binary, issue #92)
+//   xlsx export   /v1/xlsx/write (markdown -> .xlsx binary, issue #32)
+//   pptx export   /v1/pptx/write format=markdown (markdown -> .pptx, issue #32)
 //   docx fill     /v1/docx/fill (template merge)
 // Paths with no upstream endpoint yet degrade visibly with an actionable
 // message instead of failing on a missing binary:
-//   xlsx/pptx export / preview / create (pptx pending fusion-office#32)
+//   pptx import / preview / create
 // =============================================================================
 
 const path = require('path');
@@ -40,7 +42,9 @@ async function getOfficeStatus(config) {
             docx_fill: health.available,
             docx_import: health.available,
             docx_export: health.available,
-            export: false, // legacy aggregate flag: xlsx/pptx export still pending upstream
+            xlsx_export: health.available,
+            pptx_export: health.available,
+            export: health.available, // docx/xlsx/pptx export all live (issue #32)
             preview: false,
             create: false,
             pptx: false,
@@ -136,18 +140,26 @@ async function officeImport(app, opts) {
     return { success: true, page_id: page.id, title };
 }
 
-// ── Export: docx via office-api /v1/docx/write (issue #92); xlsx/pptx pending ─
+// ── Export: docx/xlsx/pptx via office-api /v1/{fmt}/write (issue #92, #32) ─
+const EXPORT_WRITERS = {
+    docx: 'writeDocx',
+    xlsx: 'writeXlsx',
+    pptx: 'writePptxMarkdown',
+};
+
 async function officeExport(app, opts) {
     const { page, format } = opts;
-    if ((format || 'docx') !== 'docx') {
-        throw pendingError(`${format || 'docx'} export`, `${format || 'xlsx'} write (html->${format || 'xlsx'})`);
+    const fmt = format || 'docx';
+    const writer = EXPORT_WRITERS[fmt];
+    if (!writer) {
+        throw pendingError(`${fmt} export`, `/v1/${fmt}/write (office-api)`);
     }
     const config = app.config.fusionOfficeApi;
     const markdown = page.markdown || page.content || '';
-    const result = await officeApi.writeDocx(markdown, config);
-    const out = path.join(UPLOAD_DIR, `export-${Date.now()}.docx`);
+    const result = await officeApi[writer](markdown, config);
+    const out = path.join(UPLOAD_DIR, `export-${Date.now()}.${fmt}`);
     fs.writeFileSync(out, result.content);
-    console.log(`[Office] Exported page ${page.id} -> ${out} (${result.content.length} bytes)`);
+    console.log(`[Office] Exported page ${page.id} -> ${out} (${result.content.length} bytes, ${fmt})`);
     return { success: true, file_path: out, sha256: result.sha256 };
 }
 

@@ -109,8 +109,9 @@ function register(app) {
     } else { require('../db').writeJSON('files', file.id, file); }
 
     // issue #90 (RFC office#64 H2): office-format parsing outside office-api is deleted.
-    // The legacy pandoc/libreoffice text extraction is gone; attachment text extraction
-    // returns when office-api ships the docx/pptx parse legs (tracked fusion-office#65/#32).
+    // The legacy pandoc/libreoffice text extraction is gone; office-api now ships the
+    // docx/xlsx/pptx parse and write legs (fusion-office#32 done), but attachment
+    // text extraction is still not wired to it — tracked separately.
 
     json(res, file, 201);
   });

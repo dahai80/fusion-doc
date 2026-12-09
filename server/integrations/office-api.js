@@ -152,23 +152,45 @@ async function parseDocx(content, filename, config) {
     return data;
 }
 
-// ── POST /v1/docx/write (form field `markdown`) -> .docx binary ────────────
-// Verifies X-Office-Doc-SHA256 integrity; returns { content, sha256 }.
-async function writeDocx(markdown, config) {
-    const form = new URLSearchParams({ markdown: String(markdown || '') });
-    const resp = await request('docx/write', '/v1/docx/write', {
+// ── POST /v1/{docx,xlsx,pptx}/write (form field `markdown`) -> binary ──────
+// Shared markdown->binary write leg; verifies X-Office-Doc-SHA256 integrity.
+// Returns { content, sha256 }.
+async function writeBinary(opLabel, endpoint, form, config) {
+    const resp = await request(opLabel, endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: form.toString(),
+        body: form,
     }, config);
     const out = Buffer.from(await resp.arrayBuffer());
-    if (!out.length) throw new OfficeApiError('office-api /v1/docx/write returned empty body');
+    if (!out.length) throw new OfficeApiError(`office-api ${endpoint} returned empty body`);
     const expected = (resp.headers.get('x-office-doc-sha256') || '').toLowerCase();
     const actual = crypto.createHash('sha256').update(out).digest('hex');
     if (expected && expected !== actual) {
-        throw new OfficeApiError(`office-api docx integrity mismatch: header ${expected} != body ${actual}`);
+        throw new OfficeApiError(`office-api ${opLabel} integrity mismatch: header ${expected} != body ${actual}`);
     }
     return { content: out, sha256: actual };
 }
 
-module.exports = { health, parseXlsx, fillDocx, parseDocx, writeDocx, OfficeApiError, DEFAULT_URL };
+function writeDocx(markdown, config) {
+    const form = new URLSearchParams({ markdown: String(markdown || '') });
+    return writeBinary('docx/write', '/v1/docx/write', form.toString(), config);
+}
+
+// Issue fusion-doc#32: xlsx export via office-api /v1/xlsx/write. Headings map
+// to worksheets, markdown tables to rows.
+function writeXlsx(markdown, config) {
+    const form = new URLSearchParams({ markdown: String(markdown || '') });
+    return writeBinary('xlsx/write', '/v1/xlsx/write', form.toString(), config);
+}
+
+// Pptx export via office-api /v1/pptx/write format=markdown (headings = slides).
+function writePptxMarkdown(markdown, config) {
+    const form = new URLSearchParams({ slides: String(markdown || ''), format: 'markdown' });
+    return writeBinary('pptx/write', '/v1/pptx/write', form.toString(), config);
+}
+
+module.exports = {
+    health, parseXlsx, fillDocx, parseDocx,
+    writeDocx, writeXlsx, writePptxMarkdown,
+    OfficeApiError, DEFAULT_URL,
+};

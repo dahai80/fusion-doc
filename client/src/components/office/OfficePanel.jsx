@@ -79,7 +79,7 @@ export default function OfficePanel({ pageId, pageTitle }) {
             )}
             {status?.available && status.capabilities && !status.capabilities.docx_export && (
                 <div className="text-xs text-zinc-400 bg-surface-2 rounded p-2">
-                    {t('当前 office-api 支持 xlsx/docx 导入、docx 导出与模板填充；xlsx/pptx 转换待上游支持', 'office-api currently supports xlsx/docx import, docx export and template fill; xlsx/pptx conversion awaits upstream support')}{/* i18n: user-facing */}
+                    {t('当前 office-api 版本不支持导出，请升级 fusion-office office-api (:11492)', 'office-api version does not support export; upgrade fusion-office office-api (:11492)')}{/* i18n: user-facing */}
                 </div>
             )}
             {err && (
