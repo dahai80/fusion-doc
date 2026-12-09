@@ -2,7 +2,7 @@
 // Office import/export panel
 // =============================================================================
 import { useState, useEffect } from 'react';
-import { api, apiUpload } from '../../lib/api';
+import { api, apiBlob, apiUpload } from '../../lib/api';
 import { useT } from '../../stores/langStore';
 
 export default function OfficePanel({ pageId, pageTitle }) {
@@ -22,23 +22,17 @@ export default function OfficePanel({ pageId, pageTitle }) {
         setExporting(true);
         setErr('');
         try {
-            const res = await fetch(`/api/office/export/${pageId}`, {
+            const blob = await apiBlob(`/office/export/${pageId}`, 60000, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ format }),
             });
-            if (res.ok) {
-                const blob = await res.blob();
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${pageTitle || 'export'}.${format}`;
-                a.click();
-                URL.revokeObjectURL(url);
-            } else {
-                const body = await res.json().catch(() => ({}));
-                setErr(body.message || body.error || `Export failed (${res.status})`);
-            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${pageTitle || 'export'}.${format}`;
+            a.click();
+            URL.revokeObjectURL(url);
         } catch (e) {
             console.error('[Office] Export error:', e);
             setErr(e.message);

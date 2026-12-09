@@ -79,14 +79,20 @@ function apiError(err, status) {
 }
 
 // issue #71: binary download (page export) — same auth/base as api(), blob response.
-export async function apiBlob(path, timeoutMs = 60000) {
-    const headers = {};
+// opts.method/opts.body optional (POST for office export, default GET).
+export async function apiBlob(path, timeoutMs = 60000, opts = {}) {
+    const headers = { ...(opts.headers || {}) };
     const token = isEmbedded ? null : getToken();
     if (token) headers['Authorization'] = `Bearer ${token}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-        const res = await fetch(`${API_BASE}${path}`, { headers, signal: controller.signal });
+        const res = await fetch(`${API_BASE}${path}`, {
+            method: opts.method || 'GET',
+            headers,
+            body: opts.body !== undefined ? opts.body : undefined,
+            signal: controller.signal,
+        });
         if (!res.ok) {
             if (res.status === 401 && !isEmbedded) clearTokenOn401();
             const err = await res.json().catch(() => ({ message: res.statusText }));
