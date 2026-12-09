@@ -7,8 +7,8 @@ doc_type: changelog
 title: {zh: Fusion-Doc 变更日志, en: Fusion-Doc Changelog}
 audience: engineer
 status: draft
-version: 1.0.25
-updated: 2026-11-30
+version: 1.0.26
+updated: 2026-12-09
 owner: "@dahai"
 source_of_truth:
   - CHANGELOG.md
@@ -19,6 +19,19 @@ source_of_truth:
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.0.26] — 2026-12-09
+
+### Added — xlsx/pptx export routed through office-api (issue #32 follow-up, PR #102)
+- `officeExport` dispatches docx/xlsx/pptx through office-api `/v1/{fmt}/write` (xlsx write, pptx markdown mode); the export `pendingError` branch is gone — pptx import stays pending by design
+- Integrations client gains `writeXlsx`/`writePptxMarkdown` on a shared integrity-checked `writeBinary` helper (X-Office-Doc-SHA256 verification)
+- Bug fix: `OfficePanel` export used a raw `fetch` with no `Authorization` header (every GUI export returned 401) — routed through `apiBlob` with a POST opts form
+- Capability map flips `export` to live; stale degraded copy in OfficePanel and file.js updated
+
+### Fixed — issue #98 UI follow-ups (PRs #99, #100, #101)
+- Readable setup/login title, button and focus states (PR #99)
+- Readable sign-in errors, leave setup gate after first admin, layered auth backdrop (PR #100)
+- Theme-aware editor toolbar/sidebar selected states and title placeholder: new `--accent-fg` token (`#4338ca` light / `#a5b4fc` dark), `surface-fg-2` token exposed; contrast ratios measured in headless Chrome (PR #101)
 
 ## [1.0.25] — 2026-11-30
 
