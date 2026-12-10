@@ -68,7 +68,7 @@ utils/        → response (json/success/error/notFound/created/list), static, h
 ```
 
 ### Controllers
-Each controller exports `{ register(app) }` and is added to the array in `server/controllers/index.js`. Register routes with `app.registerRoute('METHOD', '/api/path/:id', handler)` and WS routes with `app.ws('/ws/path/:id', handler)`. 30 controllers, ~110 registered routes. Response helpers are mandatory — use `require('../utils/response')` (`json`/`success`/`error`/`notFound`/`created`/`list`), do not hand-write `res.writeHead` in controllers.
+Each controller exports `{ register(app) }` and is added to the array in `server/controllers/index.js`. Register routes with `app.registerRoute('METHOD', '/api/path/:id', handler)` and WS routes with `app.ws('/ws/path/:id', handler)`. 31 controllers, ~111 registered routes. Response helpers are mandatory — use `require('../utils/response')` (`json`/`success`/`error`/`notFound`/`created`/`list`), do not hand-write `res.writeHead` in controllers.
 
 ### Database (`server/db.js`)
 - Primary: SQLite (`data/db/fusion-doc.db`), `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`. All queries **parameterized** (`prepare().run()`) — no string concat (SQL injection guard).

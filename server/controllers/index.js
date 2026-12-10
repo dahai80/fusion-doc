@@ -31,6 +31,7 @@ function registerRoutes(app) {
     require('./metadata'),
     require('./branding'),
     require('./ai-copilot'),
+    require('./structure'),
     require('./office'),
     require('./template'),
     require('./workflow'),
