@@ -179,10 +179,11 @@ fusion-doc/
 | POST | `/api/copilot/expand` | AI expand selection |
 | POST | `/api/copilot/command` | AI custom command |
 | GET | `/api/copilot/context/:id` | Page context for AI |
+| POST | `/api/structure` | Split a content draft (`## Page N: title`) into pages[] for card rendering |
 | GET | `/api/office/status` | office-api availability + capability map |
 | POST | `/api/office/create` | Create Office document (422 — pending upstream write endpoint) |
 | POST | `/api/office/import` | Import .xlsx/.docx → HTML page (.pptx → 422 pending upstream) |
-| POST | `/api/office/export/:id` | Export page to .docx via office-api /v1/docx/write (xlsx/pptx → 422 pending upstream) |
+| POST | `/api/office/export/:id` | Export page to .docx/.xlsx/.pptx via office-api /v1/{fmt}/write |
 | POST | `/api/office/preview/:id` | Preview Office document (422 — pending upstream) |
 | POST | `/api/office/merge` | Docx template merge via /v1/docx/fill |
 | GET/POST | `/api/templates` | Template CRUD |
