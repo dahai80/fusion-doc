@@ -7,8 +7,8 @@ doc_type: changelog
 title: {zh: Fusion-Doc 变更日志, en: Fusion-Doc Changelog}
 audience: engineer
 status: draft
-version: 1.0.26
-updated: 2026-12-09
+version: 1.0.27
+updated: 2026-12-10
 owner: "@dahai"
 source_of_truth:
   - CHANGELOG.md
@@ -19,6 +19,14 @@ source_of_truth:
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.0.27] — 2026-12-10
+
+### Added — content-draft structuring API (issue #103, PR #104)
+- New `POST /api/structure` — `{ text, locale }` → `{ pages: [{ title, body, layout? }] }` — so the fusion-site office chat draft-then-finalize flow renders page cards without client-side splitting (document-structuring domain logic now lives server-side)
+- Deterministic tolerant parser (`server/services/structure.js`, no LLM): splits on `## Page N: title` headings (1-4 hashes, optional bold, CJK `第 N 页` variants), tolerates prose before the first heading and missing titles, extracts optional `footer:`/`numbering:` (CJK aliases) layout hints per page; single-page fallback uses the first short line as title
+- Authenticated like the rest of the API; 413 `DRAFT_TOO_LONG` above 200k chars
+- README: `/api/structure` row added; stale office-export row corrected (xlsx/pptx went live in v1.0.26); 6 new unit tests (108 behavioral total)
 
 ## [1.0.26] — 2026-12-09
 
