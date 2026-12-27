@@ -20,6 +20,9 @@ source_of_truth:
 
 # Fusion-Doc V1.0
 
+
+Part of the **Fusion** ecosystem: local-first AI infrastructure for Apple Silicon. Fusion-Doc — local-first AI document platform: writing, editing, and knowledge-aware document workflows powered by fusion-mlx Explore the full stack on the [dahai80 GitHub profile](https://github.com/dahai80).
+<!-- readme-search-keywords -->
 **AI-First Document OS for Apple Silicon**
 
 TipTap Editor · AI Copilot · Knowledge Graph · Office Format
